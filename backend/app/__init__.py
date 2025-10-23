@@ -1,0 +1,2 @@
+"""Exam Helper Backend Application"""
+

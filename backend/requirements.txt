@@ -1,0 +1,24 @@
+# backend/requirements.txt
+fastapi
+uvicorn[standard]
+python-multipart
+celery
+redis
+torch
+transformers
+sentence-transformers
+chromadb
+langchain
+langchain_community
+langchain-ollama
+langchain-experimental
+ollama
+pytesseract
+pymupdf
+opencv-python-headless
+reportlab
+python-dotenv
+websockets
+pydantic
+pydantic-settings
+
