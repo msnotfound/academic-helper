@@ -2,9 +2,7 @@
 from typing import AsyncGenerator, List
 import logging
 from langchain_community.vectorstores import Chroma
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.prompts import ChatPromptTemplate
-from langchain_ollama import OllamaLLM
+from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
 from app.core.config import settings
 import os
 
@@ -15,8 +13,10 @@ class RAGService:
     """Service for Retrieval Augmented Generation"""
     
     def __init__(self):
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name=settings.EMBEDDING_MODEL
+        # Initialize Gemini embeddings
+        self.embeddings = GoogleGenerativeAIEmbeddings(
+            model="models/embedding-001",
+            google_api_key=settings.GOOGLE_API_KEY
         )
         
         # Initialize ChromaDB
@@ -27,10 +27,12 @@ class RAGService:
             persist_directory=settings.VECTOR_STORE_DIR
         )
         
-        # Initialize Ollama LLM
-        self.llm = OllamaLLM(
-            model=settings.OLLAMA_MODEL,
-            base_url=settings.OLLAMA_BASE_URL
+        # Initialize Gemini LLM
+        self.llm = ChatGoogleGenerativeAI(
+            model=settings.GEMINI_MODEL,
+            google_api_key=settings.GOOGLE_API_KEY,
+            temperature=0.7,
+            convert_system_message_to_human=True
         )
     
     def add_documents(self, texts: List[str], metadatas: List[dict] = None):
@@ -96,15 +98,12 @@ Question: {query}
 
 Answer:"""
             
-            # Stream response from LLM
-            response = self.llm.invoke(prompt)
-            
-            # Simulate streaming by chunking the response
-            # In a real implementation, we'd use the streaming API
-            chunk_size = 20
-            for i in range(0, len(response), chunk_size):
-                chunk = response[i:i + chunk_size]
-                yield chunk
+            # Stream response from Gemini
+            async for chunk in self.llm.astream(prompt):
+                if hasattr(chunk, 'content'):
+                    yield chunk.content
+                else:
+                    yield str(chunk)
         
         except Exception as e:
             logger.error(f"Error generating response: {str(e)}")
@@ -142,9 +141,12 @@ Question: {query}
 
 Answer:"""
             
-            # Get response from LLM
+            # Get response from Gemini
             response = self.llm.invoke(prompt)
-            return response
+            # Extract content from response
+            if hasattr(response, 'content'):
+                return response.content
+            return str(response)
         
         except Exception as e:
             logger.error(f"Error generating response: {str(e)}")

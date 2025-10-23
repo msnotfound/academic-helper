@@ -10,9 +10,9 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Exam Helper API"
     
-    # Ollama Settings
-    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
-    OLLAMA_BASE_URL: str = "http://ollama:11434"
+    # Gemini Settings
+    GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
     
     # Redis Settings
     REDIS_URL: str = "redis://redis:6379/0"
@@ -24,9 +24,6 @@ class Settings(BaseSettings):
     
     # ChromaDB Settings
     CHROMA_COLLECTION_NAME: str = "exam_documents"
-    
-    # Embedding Model
-    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     
     # CORS
     BACKEND_CORS_ORIGINS: list = ["http://localhost:5173", "http://frontend:5173"]

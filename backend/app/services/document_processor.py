@@ -7,9 +7,7 @@ import io
 from typing import List, Dict, Tuple
 import logging
 from langchain_community.document_loaders import PyMuPDFLoader
-from langchain_experimental.text_splitter import SemanticChunker
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -19,22 +17,11 @@ class DocumentProcessor:
     """Process documents: OCR, extract text, chunk, and prepare for embedding"""
     
     def __init__(self):
-        # Initialize embeddings for semantic chunking
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name=settings.EMBEDDING_MODEL
-        )
-        
-        # Initialize semantic chunker (splits at semantic boundaries)
-        self.semantic_chunker = SemanticChunker(
-            embeddings=self.embeddings,
-            breakpoint_threshold_type="percentile",
-            breakpoint_threshold_amount=95
-        )
-        
-        # Fallback to recursive splitter if semantic chunking fails
-        self.fallback_splitter = RecursiveCharacterTextSplitter(
+        # Initialize recursive text splitter for chunking
+        self.text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=1000,
             chunk_overlap=200,
+            length_function=len,
             separators=["\n\n", "\n", ". ", " ", ""]
         )
     
@@ -102,14 +89,9 @@ class DocumentProcessor:
             
             logger.info(f"Loaded {len(documents)} pages from PDF")
             
-            # Use semantic chunking
-            try:
-                chunks = self.semantic_chunker.split_documents(documents)
-                logger.info(f"Semantic chunking created {len(chunks)} chunks")
-            except Exception as e:
-                logger.warning(f"Semantic chunking failed: {str(e)}, falling back to recursive splitter")
-                chunks = self.fallback_splitter.split_documents(documents)
-                logger.info(f"Fallback chunking created {len(chunks)} chunks")
+            # Split documents into chunks
+            chunks = self.text_splitter.split_documents(documents)
+            logger.info(f"Text chunking created {len(chunks)} chunks")
             
             # Extract text and metadata
             chunk_texts = [chunk.page_content for chunk in chunks]
@@ -128,8 +110,7 @@ class DocumentProcessor:
     
     def chunk_text(self, text: str) -> List[str]:
         """
-        Split text into chunks using semantic chunking.
-        Falls back to recursive splitter if semantic chunking fails.
+        Split text into chunks using recursive character text splitter.
         
         Args:
             text: The text to chunk
@@ -137,17 +118,9 @@ class DocumentProcessor:
         Returns:
             List of text chunks
         """
-        try:
-            # Try semantic chunking first
-            chunks = self.semantic_chunker.split_text(text)
-            logger.info(f"Semantic chunking created {len(chunks)} chunks")
-            return chunks
-        except Exception as e:
-            logger.warning(f"Semantic chunking failed: {str(e)}, using fallback splitter")
-            # Fallback to recursive character splitter
-            chunks = self.fallback_splitter.split_text(text)
-            logger.info(f"Fallback chunking created {len(chunks)} chunks")
-            return chunks
+        chunks = self.text_splitter.split_text(text)
+        logger.info(f"Text chunking created {len(chunks)} chunks")
+        return chunks
     
     def extract_metadata(self, pdf_path: str) -> Dict:
         """Extract metadata from PDF"""
