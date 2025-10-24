@@ -1,4 +1,7 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+// Use a relative base by default so the dev server can proxy requests to the
+// backend (configured in vite.config.ts). You can override with
+// VITE_API_BASE_URL when needed.
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
 export const api = {
   // Document endpoints
@@ -75,8 +78,16 @@ export const api = {
 }
 
 export const getWebSocketUrl = () => {
+  // If API_BASE_URL is set and includes a protocol, use it; otherwise
+  // construct the websocket URL from the current page location so dev server
+  // proxying works correctly.
+  if (API_BASE_URL && (API_BASE_URL.startsWith('http://') || API_BASE_URL.startsWith('https://'))) {
+    const wsProtocol = API_BASE_URL.startsWith('https://') ? 'wss:' : 'ws:'
+    const host = API_BASE_URL.replace('http://', '').replace('https://', '')
+    return `${wsProtocol}//${host}/api/v1/ws/chat`
+  }
+
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const host = API_BASE_URL.replace('http://', '').replace('https://', '')
-  return `${wsProtocol}//${host}/api/v1/ws/chat`
+  return `${wsProtocol}//${window.location.host}/api/v1/ws/chat`
 }
 

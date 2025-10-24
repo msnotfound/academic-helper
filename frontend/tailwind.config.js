@@ -6,7 +6,15 @@ export default {
   ],
   theme: {
     extend: {
+      // Add CSS variable based color tokens so utilities like `border-border`
+      // and `bg-background` map to project CSS variables, and keep the
+      // existing primary palette.
       colors: {
+        border: 'var(--border)',
+        input: 'var(--input)',
+        ring: 'var(--ring)',
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
         primary: {
           50: '#f0f9ff',
           100: '#e0f2fe',

@@ -5,6 +5,7 @@ import { Button } from './ui/Button'
 import { Input } from './ui/Input'
 import { Card } from './ui/Card'
 import { Send, Bot, User } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 export function ChatInterface() {
@@ -27,6 +28,9 @@ export function ChatInterface() {
         setIsTyping(false)
       } else if (data.type === 'error') {
         console.error('Chat error:', data.message)
+        // Add an error message bubble so the user sees the failure clearly
+        addMessage({ role: 'assistant', content: `Error: ${data.message}`, error: true })
+        setCurrentResponse('')
         setIsTyping(false)
       }
     },
@@ -106,10 +110,17 @@ export function ChatInterface() {
                 className={`max-w-[80%] ${
                   message.role === 'user'
                     ? 'bg-primary-500 text-white'
+                    : message.error
+                    ? 'bg-red-700 text-white border border-red-600'
                     : 'bg-gray-800'
                 }`}
               >
-                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                <div className="flex items-start gap-2">
+                  {message.error && (
+                    <AlertTriangle className="w-4 h-4 text-yellow-200 mt-1" />
+                  )}
+                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                </div>
               </Card>
 
               {message.role === 'user' && (

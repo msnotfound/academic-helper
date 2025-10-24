@@ -5,6 +5,8 @@ interface Message {
   role: 'user' | 'assistant'
   content: string
   timestamp: Date
+  // optional flag to mark messages as errors from the server
+  error?: boolean
 }
 
 interface Document {

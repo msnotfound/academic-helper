@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     
     # ChromaDB Settings
     CHROMA_COLLECTION_NAME: str = "exam_documents"
+    # Development helper: when True, do not attempt external embeddings (Gemini) and use noop store
+    USE_NOOP_EMBEDDINGS: bool = False
     
     # CORS
     BACKEND_CORS_ORIGINS: list = ["http://localhost:5173", "http://frontend:5173"]

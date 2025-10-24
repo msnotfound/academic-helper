@@ -13,6 +13,12 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Project color tokens used by Tailwind via CSS variables */
+  --border: #e5e7eb; /* gray-200 */
+  --input: #ffffff;
+  --ring: rgba(99,102,241,0.2);
+  --background: #0a0a0a;
+  --foreground: rgba(255,255,255,0.87);
 }
 
 body {
@@ -23,24 +29,39 @@ body {
 
 @layer base {
   * {
-    @apply border-border;
+    /* Use direct CSS variable for border color to avoid relying on a
+       generated utility class named `border-border`. */
+    border-color: var(--border);
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
   }
 }
 
 @layer utilities {
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-400 to-primary-600;
+    /* Use explicit CSS gradient instead of @apply of gradient utilities to
+       avoid Tailwind attempting to resolve 'from-primary-400' inside @apply. */
+    background-image: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   
   .glass {
-    @apply bg-white/10 backdrop-blur-lg border border-white/20;
+    background-color: rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12);
   }
   
   .card-hover {
-    @apply transition-all duration-300 hover:scale-105 hover:shadow-2xl;
+    transition: all 300ms ease;
+  }
+
+  .card-hover:hover {
+    transform: scale(1.05);
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
   }
 }
 
